@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f1220; color: #f2f2f7; }
+a { color: #8ab4ff; }
+button { cursor: pointer; border: 1px solid #444; background: #232744; color: #fff; padding: 6px 12px; border-radius: 8px; }
+button.primary { background: #6c5ce7; border-color: #6c5ce7; }
+input, select, textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #444; background: #171a2e; color: #fff; margin: 4px 0 10px; }
+.card { background: #1a1e33; border: 1px solid #2c3152; border-radius: 14px; padding: 16px; margin: 12px 0; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.tabs button.active { background: #6c5ce7; border-color: #6c5ce7; }
+.bar { height: 8px; background: #2c3152; border-radius: 4px; overflow: hidden; }
+.bar > div { height: 100%; background: #6c5ce7; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.muted { color: #aab; font-size: 14px; }
