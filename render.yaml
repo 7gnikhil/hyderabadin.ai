@@ -3,52 +3,45 @@
 # Render reads this file and creates both services below. No secrets in this file:
 # values marked sync: false must be set in the Render dashboard, not committed.
 services:
-  # 1. The full app — Next.js web service (frontend + API routes + JSON store).
-  - type: web
-    name: trendpix-ai
-    env: node
-    plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm start
-    healthCheckPath: /
-    envVars:
-      - key: NODE_ENV
-        value: production
-      # Default endpoint for FreeLLMAPI. Leave empty unless you have a public
-      # FreeLLMAPI URL — http://localhost:3001/v1 will NOT work from Render.
-      - key: FREELLMAPI_URL
-        sync: false
-      - key: GITHUB_MODELS_URL
-        value: https://models.github.ai/inference
-      # Optional: used by the research worker and by /api/research callers.
-      - key: CRON_SECRET
-        generateValue: true
-    # Persistent disk for data/db.json (drafts, prompts, connections, reports).
-    # NOTE: disks need a paid Render plan. On the free plan, remove this disk
-    # block and accept that data/db.json is reset on redeploy / restart —
-    # the app still works, it just re-seeds from src/lib/seed.ts.
-    disk:
-      name: trendpix-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
-
-  # 2. Hourly research — background worker. It calls GET /api/research on the
-  # web service once an hour (and once on start). That endpoint logs a
-  # research run and writes a report at the 9am, 2pm and 8pm IST runs.
-  - type: worker
-    name: trendpix-ai-research
-    env: node
-    plan: free
-    buildCommand: npm install
-    startCommand: npm run worker
-    envVars:
-      - key: APP_URL
-        fromService:
-          type: web
-          name: trendpix-ai
-          property: host
-      - key: RESEARCH_INTERVAL_MS
-        value: "3600000"
-      # No secret needed here: /api/research is the worker's own trigger.
-      # External AI keys are NOT env vars — enter them in the app's
-      # External AI tab; they are stored server-side in data/db.json.
+# 1. The full app — Next.js web service (frontend + API routes + JSON store).
+- type: web
+  name: trendpix-ai
+  env: node
+  plan: free
+  buildCommand: npm install && npm run build
+  startCommand: npm start
+  healthCheckPath: /
+  envVars:
+    - key: NODE_ENV
+      value: production
+    # Default endpoint for FreeLLMAPI. Leave empty unless you have a public
+    # FreeLLMAPI URL — http://localhost:3001/v1 will NOT work from Render.
+    - key: FREELLMAPI_URL
+      sync: false
+    - key: GITHUB_MODELS_URL
+      value: https://models.github.ai/inference
+    # Optional: used by the research worker and by /api/research callers.
+    - key: CRON_SECRET
+      generateValue: true
+  # NOTE: no persistent disk on the free plan (disks need a paid Render plan).
+  # data/db.json resets on redeploy / restart and re-seeds from src/lib/seed.ts.
+# 2. Hourly research — background worker. It calls GET /api/research on the
+# web service once an hour (and once on start). That endpoint logs a
+# research run and writes a report at the 9am, 2pm and 8pm IST runs.
+- type: worker
+  name: trendpix-ai-research
+  env: node
+  plan: free
+  buildCommand: npm install
+  startCommand: npm run worker
+  envVars:
+    - key: APP_URL
+      fromService:
+        type: web
+        name: trendpix-ai
+        property: host
+    - key: RESEARCH_INTERVAL_MS
+      value: "3600000"
+# No secret needed here: /api/research is the worker's own trigger.
+# External AI keys are NOT env vars — enter them in the app's
+# External AI tab; they are stored server-side in data/db.json.
