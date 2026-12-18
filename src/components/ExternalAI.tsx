@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { ConnectionPublic } from "@/lib/types";
+import { apiPost } from "@/lib/client-api";
 
 export default function ExternalAI({ connections, onChanged }: { connections: ConnectionPublic[]; onChanged: () => void }) {
   const [msg, setMsg] = useState("");
@@ -11,31 +12,28 @@ export default function ExternalAI({ connections, onChanged }: { connections: Co
     const endpointEl = document.getElementById(`endpoint-${provider}`) as HTMLInputElement;
     const modelEl = document.getElementById(`model-${provider}`) as HTMLInputElement;
     if (!keyEl.value) { setMsg("Enter a key first — it is stored server-side only, never shown in full."); return; }
-    const res = await fetch("/api/connections", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, apiKey: keyEl.value, endpoint: endpointEl.value, model: modelEl.value, label: provider }),
-    });
+    const res = await apiPost("/api/connections", { provider, apiKey: keyEl.value, endpoint: endpointEl.value, model: modelEl.value, label: provider });
     setMsg(res.ok ? "Connection saved (key stored server-side, shown masked)." : "Could not save connection.");
     if (res.ok) onChanged();
   }
 
   async function test(id: string) {
     setMsg("Testing…");
-    const res = await fetch("/api/connections/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    const res = await apiPost("/api/connections/test", { id });
     const data = await res.json();
     setMsg(data.ok ? `Test passed: ${data.detail}` : `Test failed: ${data.detail}`);
   }
 
   async function pull(id?: string) {
     setMsg("Pulling an idea from the external AI…");
-    const res = await fetch("/api/connections/pull", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, topic }) });
+    const res = await apiPost("/api/connections/pull", { id, topic });
     const data = await res.json();
     setMsg(res.ok ? `Pulled: ${data.trend?.title} — now in Trends and Drafts.` : `Pull failed: ${data.error || "unknown error"}`);
     if (res.ok) onChanged();
   }
 
   async function remove(id: string) {
-    await fetch("/api/connections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id }) });
+    await apiPost("/api/connections", { action: "delete", id });
     setMsg("Connection removed.");
     onChanged();
   }

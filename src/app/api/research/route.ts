@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { newId, readDb, writeDb } from "@/lib/store";
 import { fetchAllSources } from "@/lib/trend-sources";
 import { candidateToTrend, dedupeKey, scoreCandidate } from "@/lib/gap-scorer";
 import type { SourceStatus } from "@/lib/types";
+import { rateLimit } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,13 @@ export const dynamic = "force-dynamic";
 // best-effort YouTube innertube fallback. Each source is isolated — one
 // dead source never stops the run, and if ALL sources fail the run still
 // returns ok:true with zero new trends, so the hourly ping never 500s.
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // No auth on purpose: the hourly ping cron hits this with a plain GET
+  // and no header. Rate-limited instead — each call fetches 4 external
+  // sources and writes the database, so 10/min per IP is plenty (the
+  // ping runs once an hour).
+  const limited = rateLimit(req, "get:research", 10, 60_000);
+  if (limited) return limited;
   const db = await readDb();
   const now = new Date();
   const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);

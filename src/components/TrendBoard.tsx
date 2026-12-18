@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import TimingPanel from "@/components/TimingPanel";
+import { apiPost } from "@/lib/client-api";
 import type { Trend } from "@/lib/types";
 
 function ScoreBar({ label, value }: { label: string; value: number }) {
@@ -22,7 +23,7 @@ export default function TrendBoard({ trends, onMadeDraft }: { trends: Trend[]; o
 
   async function makeDraft(trendId: string) {
     setMsg("Creating draft…");
-    const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trendId }) });
+    const res = await apiPost("/api/drafts", { trendId });
     setMsg(res.ok ? "Draft created — see the Drafts tab." : "Could not create draft.");
     if (res.ok) onMadeDraft();
   }

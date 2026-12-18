@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import type { Draft, DraftStatus } from "@/lib/types";
+import { apiPost } from "@/lib/client-api";
 
 export default function DraftsPanel({ drafts, onChanged }: { drafts: Draft[]; onChanged: () => void }) {
   const [editing, setEditing] = useState<Draft | null>(null);
 
   async function update(id: string, patch: Partial<Draft>) {
-    await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...patch }) });
+    await apiPost("/api/drafts", { id, ...patch });
     setEditing(null);
     onChanged();
   }

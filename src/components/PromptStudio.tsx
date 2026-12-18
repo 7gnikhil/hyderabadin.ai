@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { PromptItem } from "@/lib/types";
+import { apiPost } from "@/lib/client-api";
 
 export default function PromptStudio({ prompts, onChanged }: { prompts: PromptItem[]; onChanged: () => void }) {
   const [copied, setCopied] = useState("");
@@ -14,7 +15,7 @@ export default function PromptStudio({ prompts, onChanged }: { prompts: PromptIt
 
   async function save(id: string) {
     const el = document.getElementById(`prompt-${id}`) as HTMLTextAreaElement;
-    await fetch("/api/prompts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, prompt: el.value }) });
+    await apiPost("/api/prompts", { id, prompt: el.value });
     setEditing(null);
     onChanged();
   }

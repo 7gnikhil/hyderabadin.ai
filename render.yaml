@@ -25,6 +25,13 @@ services:
     # Optional: used by the research worker and by /api/research callers.
     - key: CRON_SECRET
       generateValue: true
+    # REQUIRED for admin writes (all POST /api/* routes). Set a long random
+    # value in the Render dashboard (Environment tab); until it is set, every
+    # mutating API call returns 503 and the dashboard is read-only. Enter
+    # the SAME value in the dashboard's "Admin access" box to unlock writes.
+    # Never commit a real value here — sync: false keeps it out of the repo.
+    - key: ADMIN_TOKEN
+      sync: false
   # NOTE: no persistent disk on the free plan (disks need a paid Render plan).
   # data/db.json resets on redeploy / restart and re-seeds from src/lib/seed.ts.
 # 2. Hourly research — background worker. It calls GET /api/research on the

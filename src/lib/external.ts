@@ -1,12 +1,17 @@
 import type { Connection } from "./types";
+import { assertSafeEndpoint } from "./endpoint-guard";
+import { redactSecrets } from "./security";
 
 // OpenAI-compatible client. Works for FreeLLMAPI and GitHub Models:
-// both speak /v1/chat/completions with a Bearer key.
+// both speak /v1/chat/completions with a Bearer <redacted>
 export async function chatCompletions(
   conn: Connection,
   messages: { role: string; content: string }[],
   modelOverride?: string
 ): Promise<string> {
+  // SSRF guard: the stored endpoint is user-supplied, so it is checked
+  // against the allowlist (and DNS) on every use, not just at save time.
+  await assertSafeEndpoint(conn.endpoint);
   const endpoint = conn.endpoint.replace(/\/$/, "");
   const res = await fetch(`${endpoint}/chat/completions`, {
     method: "POST",
@@ -22,7 +27,9 @@ export async function chatCompletions(
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`LLM request failed (${res.status}): ${text.slice(0, 300)}`);
+    throw new Error(
+      `LLM request failed (${res.status}): ${redactSecrets(text.slice(0, 300), [conn.apiKey])}`,
+    );
   }
   const data = await res.json();
   const content = data?.choices?.[0]?.message?.content;
@@ -31,6 +38,8 @@ export async function chatCompletions(
 }
 
 export async function testConnection(conn: Connection): Promise<{ ok: boolean; detail: string }> {
+  // SSRF guard — see chatCompletions above.
+  await assertSafeEndpoint(conn.endpoint);
   const endpoint = conn.endpoint.replace(/\/$/, "");
   // /v1/models is a cheap, read-only check that the key + endpoint work.
   const res = await fetch(`${endpoint}/models`, {
@@ -38,7 +47,7 @@ export async function testConnection(conn: Connection): Promise<{ ok: boolean; d
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    return { ok: false, detail: `HTTP ${res.status}: ${text.slice(0, 200)}` };
+    return { ok: false, detail: `HTTP ${res.status}: ${redactSecrets(text.slice(0, 200), [conn.apiKey])}` };
   }
   const data = await res.json().catch(() => ({}));
   const count = Array.isArray(data?.data) ? data.data.length : 0;

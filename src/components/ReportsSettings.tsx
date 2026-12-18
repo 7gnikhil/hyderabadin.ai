@@ -1,18 +1,39 @@
 "use client";
 import { useState } from "react";
 import type { Report, ResearchRun, Settings } from "@/lib/types";
+import { apiPost, hasAdminToken, setAdminToken } from "@/lib/client-api";
 
 export default function ReportsSettings({ reports, runs, settings, onChanged }: { reports: Report[]; runs: ResearchRun[]; settings: Settings; onChanged: () => void }) {
   const [msg, setMsg] = useState("");
+  const [adminSaved, setAdminSaved] = useState(hasAdminToken());
 
   async function save() {
     const handle = (document.getElementById("set-handle") as HTMLInputElement).value;
     const posts = parseInt((document.getElementById("set-posts") as HTMLInputElement).value || "1", 10);
     const keyword = (document.getElementById("set-keyword") as HTMLInputElement).value;
     const approval = (document.getElementById("set-approval") as HTMLInputElement).checked;
-    await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ handle, postsPerDay: posts, commentKeyword: keyword, approvalFirst: approval }) });
+    const res = await apiPost("/api/settings", { handle, postsPerDay: posts, commentKeyword: keyword, approvalFirst: approval });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setMsg(`Could not save settings (${res.status}): ${data.error || "admin token required — see Admin access below."}`);
+      return;
+    }
     setMsg("Settings saved.");
     onChanged();
+  }
+
+  function saveAdminToken() {
+    const token = (document.getElementById("admin-token") as HTMLInputElement).value.trim();
+    if (!token) { setMsg("Enter the admin token first."); return; }
+    setAdminToken(token);
+    setAdminSaved(true);
+    setMsg("Admin token saved for this tab only — close the tab and it is gone.");
+  }
+
+  function clearAdminToken() {
+    setAdminToken("");
+    setAdminSaved(false);
+    setMsg("Admin token cleared for this tab.");
   }
 
   async function runResearch() {
@@ -25,6 +46,22 @@ export default function ReportsSettings({ reports, runs, settings, onChanged }: 
 
   return (
     <div>
+      <div className="card">
+        <h2>Admin access</h2>
+        <p className="muted">
+          All writes (settings, drafts, prompts, connections) need the admin token.
+          Set ADMIN_TOKEN in the Render dashboard first, then enter the same value here.
+          It is kept only in this tab (sessionStorage) and never stored on the server.
+        </p>
+        <label>Admin token</label>
+        <input id="admin-token" type="password" placeholder={adminSaved ? "Saved for this tab — enter a new one to replace it" : "Paste the ADMIN_TOKEN value here"} />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="primary" onClick={saveAdminToken}>Save admin token</button>
+          {adminSaved && <button onClick={clearAdminToken}>Clear token</button>}
+        </div>
+        <p className="muted">{adminSaved ? "Admin token is set for this tab." : "No admin token in this tab — writes will be rejected."}</p>
+      </div>
+
       <div className="card">
         <h2>Settings</h2>
         <label>Instagram handle</label>
