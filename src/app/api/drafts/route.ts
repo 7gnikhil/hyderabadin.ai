@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { newId, readDb, writeDb } from "@/lib/store";
 import type { Draft, DraftStatus } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const db = await readDb();
   return NextResponse.json({ drafts: db.drafts });

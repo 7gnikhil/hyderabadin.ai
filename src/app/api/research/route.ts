@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { newId, readDb, writeDb } from "@/lib/store";
 
+export const dynamic = "force-dynamic";
+
 // Hourly research trigger. Called every hour by the Render background
 // worker (scripts/research-worker.mjs, see render.yaml), or by any
 // system cron hitting this URL.

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const db = await readDb();
   return NextResponse.json({ prompts: db.prompts });

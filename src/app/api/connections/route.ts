@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { newId, readDb, writeDb } from "@/lib/store";
 import { toPublicConnection } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 // Keys are stored server-side only (data/db.json, gitignored).
 // The client only ever receives the masked key (last 4 chars).
 export async function GET() {
