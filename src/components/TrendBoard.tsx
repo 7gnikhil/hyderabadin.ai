@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import TimingPanel from "@/components/TimingPanel";
 import type { Trend } from "@/lib/types";
 
 function ScoreBar({ label, value }: { label: string; value: number }) {
@@ -28,6 +29,7 @@ export default function TrendBoard({ trends, onMadeDraft }: { trends: Trend[]; o
 
   return (
     <div>
+      <TimingPanel />
       {top && (
         <div className="card">
           <h2>#{1} today — {top.title} ({top.score})</h2>

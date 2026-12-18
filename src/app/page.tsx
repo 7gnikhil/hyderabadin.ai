@@ -5,9 +5,10 @@ import DraftsPanel from "@/components/DraftsPanel";
 import PromptStudio from "@/components/PromptStudio";
 import ExternalAI from "@/components/ExternalAI";
 import ReportsSettings from "@/components/ReportsSettings";
+import TimingPanel from "@/components/TimingPanel";
 import type { ConnectionPublic, Draft, PromptItem, Report, ResearchRun, Settings, Trend } from "@/lib/types";
 
-type Tab = "trends" | "drafts" | "prompts" | "external" | "reports";
+type Tab = "trends" | "drafts" | "prompts" | "external" | "reports" | "timing";
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("trends");
@@ -44,9 +45,9 @@ export default function Home() {
       <p className="muted">AI photo/video editing trends for Indian users · Instagram @{settings.handle} (also {settings.alias}) · Approval-first — nothing posts automatically.</p>
       <p className="muted">Trends {trends.length} · Drafts {drafts.length} · Prompts {prompts.length} · External AI connections {connections.length}</p>
       <div className="tabs">
-        {(["trends", "drafts", "prompts", "external", "reports"] as Tab[]).map((t) => (
+        {(["trends", "drafts", "prompts", "external", "reports", "timing"] as Tab[]).map((t) => (
           <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>
-            {t === "trends" ? "Trend board" : t === "drafts" ? "Drafts" : t === "prompts" ? "Prompt Studio" : t === "external" ? "External AI" : "Reports & Settings"}
+            {t === "trends" ? "Trend board" : t === "drafts" ? "Drafts" : t === "prompts" ? "Prompt Studio" : t === "external" ? "External AI" : t === "timing" ? "Timing" : "Reports & Settings"}
           </button>
         ))}
       </div>
@@ -55,6 +56,7 @@ export default function Home() {
       {tab === "prompts" && <PromptStudio prompts={prompts} onChanged={load} />}
       {tab === "external" && <ExternalAI connections={connections} onChanged={load} />}
       {tab === "reports" && <ReportsSettings reports={reports} runs={runs} settings={settings} onChanged={load} />}
+      {tab === "timing" && <TimingPanel />}
     </main>
   );
 }
