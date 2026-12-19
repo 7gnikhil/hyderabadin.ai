@@ -32,6 +32,17 @@ services:
     # Never commit a real value here — sync: false keeps it out of the repo.
     - key: ADMIN_TOKEN
       sync: false
+    # YouTube's PUBLIC web-client (innertube) key — enables the unofficial
+    # YouTube trending source in /api/research. It is the same key YouTube
+    # ships inside every youtube.com page load; it grants no account access.
+    # It lives here as an env var (never hardcoded) so GitHub secret
+    # scanning does not flag the repo. Copy the value from any youtube.com
+    # page source (search for "innertubeApiKey") or from the pre-fix commit
+    # history, set it in the Render dashboard, and the innertube attempt
+    # runs again. Until it is set, that attempt is skipped and the public
+    # HTML fallbacks carry the source.
+    - key: YOUTUBE_INNERTUBE_KEY
+      sync: false
   # NOTE: no persistent disk on the free plan (disks need a paid Render plan).
   # data/db.json resets on redeploy / restart and re-seeds from src/lib/seed.ts.
 # 2. Hourly research — background worker. It calls GET /api/research on the

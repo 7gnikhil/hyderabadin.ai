@@ -209,25 +209,31 @@ export async function fetchReddit(): Promise<SourceResult> {
 
 export async function fetchYouTubeUnofficial(): Promise<SourceResult> {
   return tryFetch("youtube-unofficial", async () => {
-    // Attempt 1: innertube browse API.
-    try {
-      const res = await fetchWithTimeout(
-        "https://www.youtube.com/youtubei/v1/browse?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "User-Agent": UA },
-          body: JSON.stringify({
-            context: { client: { clientName: "WEB", clientVersion: "2.20240101.00.00" } },
-            browseId: "FEtrending",
-          }),
-        },
-      );
-      if (res.ok) {
-        const items = extractVideoRenderers((await res.json()) as Record<string, unknown>);
-        if (items.length > 0) return items;
+    // Key is YouTube's public web-client key — read from the
+    // YOUTUBE_INNERTUBE_KEY env var (Render), never hardcoded, so GitHub
+    // secret scanning does not flag the repo. Attempt 1 is skipped when
+    // unset; attempts 2-3 (public HTML pages) still run.
+    const innerKey = process.env.YOUTUBE_INNERTUBE_KEY;
+    if (innerKey) {
+      try {
+        const res = await fetchWithTimeout(
+          "https://www.youtube.com/youtubei/v1/browse?key=" + encodeURIComponent(innerKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "User-Agent": UA },
+            body: JSON.stringify({
+              context: { client: { clientName: "WEB", clientVersion: "2.20240101.00.00" } },
+              browseId: "FEtrending",
+            }),
+          },
+        );
+        if (res.ok) {
+          const items = extractVideoRenderers((await res.json()) as Record<string, unknown>);
+          if (items.length > 0) return items;
+        }
+      } catch {
+        // Fall through to the HTML page attempt.
       }
-    } catch {
-      // Fall through to the HTML page attempt.
     }
     // Attempt 2: the public trending page HTML. Note: as of Dec 2026 YouTube
     // serves the trending page as a shell with no video data in the initial
